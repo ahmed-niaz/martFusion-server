@@ -1,6 +1,8 @@
-import express, { Application, NextFunction, Request, Response } from "express";
+import express, { Application, Request, Response } from "express";
 import cors from "cors";
 import router from "./app/routes";
+import { globalErrorHandler } from "./app/middlewares/global.error.handler";
+import { notFound } from "./app/middlewares/not.found";
 const app: Application = express();
 
 //parsers
@@ -17,14 +19,10 @@ app.get("/", async (req: Request, res: Response) => {
   });
 });
 
-// // global error handler
-// app.use((e: any, req: Request, res: Response, next: NextFunction) => {
-//   if (e) {
-//     res.status(400).json({
-//       success: false,
-//       message: "failed with global e handler",
-//     });
-//   }
-// });
+// todo: global error handler
+app.use(globalErrorHandler);
+
+// todo: not Found
+app.use(notFound);
 
 export default app;
