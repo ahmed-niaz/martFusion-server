@@ -1,5 +1,7 @@
 import { model, Schema } from "mongoose";
-import { IUser, UserRole } from "./user.interface";
+import { IUser, IUserModel, UserRole } from "./user.interface";
+import bcrypt from "bcrypt";
+import config from "../../config";
 
 const userSchema = new Schema<IUser>(
   {
@@ -26,4 +28,18 @@ const userSchema = new Schema<IUser>(
   }
 );
 
-export const User = model<IUser>("User", userSchema);
+// pre middleware hook
+userSchema.pre("save", async function () {
+  this.password = await bcrypt.hash(
+    this.password,
+    Number(config.bcrypt_salt_rounds)
+  );
+  console.log("pre middleware hook");
+});
+
+//  Check if user exists by email - static method
+userSchema.statics.isUserExists = async function (email: string) {
+  return await this.findOne({ email }).select("+password");
+};
+
+export const User = model<IUser, IUserModel>("User", userSchema);

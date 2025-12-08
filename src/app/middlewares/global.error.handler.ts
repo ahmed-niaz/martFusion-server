@@ -6,11 +6,15 @@ export const globalErrorHandler = (
   res: Response,
   next: NextFunction
 ) => {
-  let statusCode = 500;
-  const message = e?.massage || "something went wrong 🌏";
-  return res.status(statusCode).json({
+  const statusCode = e.statusCode || 500;
+  const message = e.message || "Something went wrong 🌏";
+
+  res.status(statusCode).json({
     success: false,
     message,
-    error: e,
+    ...(process.env.NODE_ENV === "development" && {
+      error: e,
+      stack: e.stack?.split("\n").map((line: string) => line.trim()),
+    }),
   });
 };
