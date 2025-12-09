@@ -2,7 +2,6 @@ import status from "http-status";
 import { AppError } from "../../errors/app.error";
 import { IUser } from "./user.interface";
 import { User } from "./user.model";
-import * as bcrypt from "bcrypt";
 
 const registerUser = async (userData: IUser) => {
   // Check if the user already exists by email

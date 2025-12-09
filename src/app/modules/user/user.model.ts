@@ -22,6 +22,22 @@ const userSchema = new Schema<IUser>(
       enum: [UserRole.ADMIN, UserRole.USER],
       default: UserRole.USER,
     },
+    hasShop: {
+      type: Boolean,
+      default: false, // Default value is false
+    },
+    lastLogin: {
+      type: Date,
+      default: Date.now,
+    },
+    isActive: {
+      type: Boolean,
+      default: true,
+    },
+    otpToken: {
+      type: String,
+      default: null,
+    },
   },
   {
     timestamps: true,
@@ -34,12 +50,20 @@ userSchema.pre("save", async function () {
     this.password,
     Number(config.bcrypt_salt_rounds)
   );
-  console.log("pre middleware hook");
+  // console.log("pre middleware hook");
 });
 
 //  Check if user exists by email - static method
 userSchema.statics.isUserExists = async function (email: string) {
   return await this.findOne({ email }).select("+password");
+};
+
+// static methods - passwordMatched
+userSchema.statics.isPasswordMatched = async function (
+  plainTextPassword,
+  hashedPassword
+) {
+  return await bcrypt.compare(plainTextPassword, hashedPassword);
 };
 
 export const User = model<IUser, IUserModel>("User", userSchema);
